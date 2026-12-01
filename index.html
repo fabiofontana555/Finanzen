@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finanzen">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<title>Finanztabelle</title>
+<style>
+:root{--pink:#FF4FA3;--gelb:#FFD60A;--gruen:#22C55E;--gruen-d:#15803D;--rot:#EF4444;--rot-d:#B91C1C;--grau:#1C1C1E;--grau2:#2C2C2E;--text:#111;color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#app{max-width:900px;margin:0 auto;padding:16px 16px 80px}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0}
+h1{color:var(--pink);font-size:30px;margin:0}
+h2{color:var(--pink);font-size:22px;margin:28px 0 10px}
+.kopf{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.pill{background:var(--grau);color:var(--pink);font-weight:600;border-radius:18px;padding:8px 16px}
+.pill.an{background:var(--pink);color:#000}
+.jahr{display:flex;justify-content:center;align-items:center;margin-bottom:8px}
+.jahr b{color:var(--gelb);font-size:24px;min-width:90px;text-align:center}
+.jahr button{background:none;color:var(--gelb);font-size:36px;padding:0 20px;line-height:1}
+.chips{display:flex;overflow-x:auto;gap:8px;margin-bottom:14px;padding-bottom:4px}
+.chip{flex:none;background:var(--grau);color:var(--gelb);border-radius:18px;padding:8px 14px;font-size:15px}
+.chip.an{background:var(--gelb);color:#000;font-weight:700}
+.tw{overflow-x:auto;border-radius:8px}
+table{border-collapse:collapse;min-width:100%}
+th,td{border:1px solid #D1D5DB;padding:0;background:#fff;color:var(--text)}
+th{background:var(--grau);color:#fff;padding:10px;text-align:left;min-width:116px;border-color:#3A3A3C}
+th small{display:block;color:#9CA3AF;font-size:11px;font-weight:400}
+th .y{color:var(--gelb)}
+.l{position:sticky;left:0;min-width:140px;background:#F3F4F6;font-weight:600;padding:0 10px;z-index:1}
+th.l{background:var(--grau)}
+td.l{height:48px}
+td input.c{width:100%;height:48px;border:0;padding:0 10px;text-align:right;font-size:16px;color:var(--text);background:#fff}
+td input.c:focus{outline:2px solid var(--pink);outline-offset:-2px}
+.ed{display:flex;align-items:center;gap:2px}
+.ed input{flex:1;min-width:0;border:0;border-bottom:1px solid #9CA3AF;background:transparent;font-weight:600;font-size:15px;color:inherit;padding:4px 0}
+th .ed input{color:#fff}
+.ed button{background:none;color:#6B7280;font-size:13px;padding:6px 3px}
+.ed .x{color:#DC2626;font-size:22px}
+tr.k td{background:#E5E7EB;font-weight:700;font-size:13px;color:#374151;padding:4px 10px}
+tr.k td .ed{min-height:30px}
+.add{display:flex}
+.add button,.plus{background:#E5E7EB;color:var(--text);font-weight:700;padding:11px;flex:1;border:.5px solid #D1D5DB}
+.plus{background:var(--pink);color:#000;font-size:20px;width:100%;min-width:56px}
+tr.tm td,tr.tt td{border-top:3px solid var(--gruen)}
+tr.tt td{border-top-color:var(--rot)}
+tr.tm td.l,tr.tt td.l{background:var(--grau);font-size:18px;font-weight:800;height:50px}
+tr.tm td.l{color:var(--gruen)}tr.tt td.l{color:var(--rot)}
+tr.tm td.v,tr.tt td.v{text-align:right;padding:0 10px;font-weight:700;font-size:15px;white-space:nowrap}
+tr.tm td.v{color:var(--gruen-d)}tr.tt td.v{color:var(--rot-d)}
+.boxen{display:flex;gap:8px;margin-top:18px}
+.box{flex:1;background:var(--grau);border:2px solid;border-radius:14px;padding:14px}
+.box small{color:#D1D5DB;font-size:13px}
+.box b{display:block;font-size:22px;margin-top:4px}
+.panel{background:var(--grau);border-radius:14px;padding:14px}
+.panel label,.hint{color:#9CA3AF;font-size:13px;display:block;margin-bottom:8px}
+.panel .chips{margin-bottom:12px}
+.in{width:100%;background:var(--grau2);color:#fff;border:0;border-radius:10px;padding:12px;font-size:16px;margin-bottom:10px}
+.btn{width:100%;border-radius:10px;padding:13px;font-weight:700;font-size:16px;color:#fff;background:var(--rot)}
+.btn.p{background:var(--pink);color:#000}
+.btn.g{background:var(--grau);color:var(--gelb);border:1px solid var(--gelb);display:block;text-align:center;margin-top:10px}
+.eintrag{display:flex;align-items:center;gap:8px;background:var(--grau);border-radius:10px;padding:12px;margin-top:8px}
+.eintrag div{flex:1}.eintrag small{display:block;color:#9CA3AF;font-size:12px;margin-top:2px}
+.eintrag b{color:var(--rot)}
+.eintrag button{background:none;color:#DC2626;font-size:24px}
+.sw{position:relative;margin-top:8px;overflow:hidden;border-radius:10px;user-select:none;-webkit-user-select:none}
+.sw .del{position:absolute;right:0;top:0;bottom:0;width:96px;background:#DC2626;color:#fff;font-weight:700;font-size:15px}
+.sw .eintrag{position:relative;margin:0;touch-action:pan-y;transition:transform .2s}
+.sw .eintrag.drag{transition:none}
+.warn{color:var(--gelb)}
+input[type=file]{display:none}
+.jcard{width:100%;text-align:left;background:var(--grau);color:var(--pink);font-weight:700;font-size:15px;border-radius:12px;padding:14px;margin-bottom:12px}
+.jpanel{background:var(--grau);border-radius:14px;padding:14px;margin-bottom:14px}
+.jgrid{display:flex;flex-wrap:wrap;gap:8px}
+.jtile{flex:1 1 42%;background:var(--grau2);border-left:4px solid;border-radius:10px;padding:10px 12px}
+.jtile small{color:#9CA3AF;font-size:12px;display:block}
+.jtile b{display:block;font-size:17px;margin-top:4px}
+.jbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.jy{width:42px;color:#D1D5DB;font-size:13px;flex:none}
+.jtrack{flex:1;background:var(--grau2);border-radius:6px;overflow:hidden;height:14px}
+.jfill{height:100%;border-radius:6px}
+.jbar b{width:100px;text-align:right;font-size:13px;flex:none}
+.fchip{background:none;color:#9CA3AF;border:1px solid #3A3A3C}
+.fchip.an{background:var(--pink);color:#000;border-color:var(--pink)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const KEY='finanztabelle-v3',BK='finanztabelle-letzte-sicherung';
+const M=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const S={daten:{},ausgaben:[],
+ spalten:[{id:'giro',name:'Giro'},{id:'urlaub',name:'Urlaub'},{id:'spar',name:'Sparen'},{id:'geschaeft',name:'Geschäft'},{id:'depot',name:'Depot'}],
+ zeilen:[{id:'gehalt',name:'Gehalt',typ:'zeile'},{id:'bk',name:'Bonus',typ:'kopf'},{id:'b1',name:'Oma',typ:'zeile'},{id:'b2',name:'Sebastian',typ:'zeile'},{id:'b3',name:'...',typ:'zeile'}]};
+const d0=new Date();
+let sel={j:d0.getFullYear(),m:d0.getMonth()},edit=false,ausSp=null,ausB='',ausN='',speicherOk=true,zeigeJahr=false,ausFilterSp='',ausSuche='';
+
+try{const r=localStorage.getItem(KEY);if(r)Object.assign(S,JSON.parse(r))}catch(e){speicherOk=false}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){speicherOk=false}};
+
+const id=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function z(t){t=String(t??'').trim();if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');const n=parseFloat(t);return Number.isFinite(n)?n:0}
+function eur(n){const neg=n<-0.004,[g,d]=Math.abs(n).toFixed(2).split('.');return(neg?'-':'')+g.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(d==='00'?'':','+d)+' €'}
+const key=()=>sel.j+'-'+String(sel.m+1).padStart(2,'0');
+const am=a=>{if(a.monat)return a.monat;const t=String(a.datum||'').split('.');return t.length===3?t[2]+'-'+t[1].padStart(2,'0'):''};
+const dz=()=>S.zeilen.filter(r=>r.typ==='zeile');
+const inc=(m,sp)=>dz().reduce((s,r)=>s+z(((m||{})[r.id]||{})[sp]),0);
+const aus=(sp,mk)=>S.ausgaben.filter(a=>a.spalte===sp&&(!mk||am(a)===mk)).reduce((s,a)=>s+a.betrag,0);
+const tm=sp=>inc(S.daten[key()],sp)-aus(sp,key());
+const tt=sp=>Object.values(S.daten).reduce((s,m)=>s+inc(m,sp),0)-aus(sp);
+
+// Archiv: eine archivierte Zeile/Spalte bleibt für immer in den Totals (T.T) erhalten
+// und bleibt in jedem Monat sichtbar, in dem sie Daten hat. Neu ist sie nur ausgeblendet.
+const rowHatDaten=(rid,mk)=>{const m=S.daten[mk];if(!m||!m[rid])return false;return Object.values(m[rid]).some(v=>z(v)!==0)};
+const colHatDaten=(sid,mk)=>{const m=S.daten[mk];if(m&&Object.values(m).some(r=>z((r||{})[sid])!==0))return true;return S.ausgaben.some(a=>a.spalte===sid&&am(a)===mk)};
+const sichtbareZeilen=()=>{const mk=key();return S.zeilen.filter(r=>r.typ==='kopf'||!r.archiviert||rowHatDaten(r.id,mk))};
+const sichtbareSpalten=()=>{const mk=key();return S.spalten.filter(s=>!s.archiviert||colHatDaten(s.id,mk))};
+const archivierteZeilen=()=>S.zeilen.filter(r=>r.typ==='zeile'&&r.archiviert);
+const archivierteSpalten=()=>S.spalten.filter(s=>s.archiviert);
+
+// Jahresübersicht & Vergleich
+const PAL=['#FF4FA3','#FFD60A','#22C55E','#38BDF8','#A78BFA','#FB923C','#F472B6','#34D399'];
+const standEndeJahr=(sp,jahr)=>{
+  const bis=jahr+'-12';
+  const ink=Object.keys(S.daten).filter(k=>k<=bis).reduce((s,k)=>s+inc(S.daten[k],sp),0);
+  const ab=S.ausgaben.filter(a=>a.spalte===sp&&am(a)<=bis).reduce((s,a)=>s+a.betrag,0);
+  return ink-ab;
+};
+const nettoJahr=(sp,jahr)=>{let s=0;for(let mm=1;mm<=12;mm++){const k=jahr+'-'+String(mm).padStart(2,'0');s+=inc(S.daten[k],sp)-aus(sp,k)}return s};
+const alleJahre=()=>{
+  const js=new Set([sel.j]);
+  Object.keys(S.daten).forEach(k=>js.add(+k.split('-')[0]));
+  S.ausgaben.forEach(a=>{const j=+am(a).split('-')[0];if(j)js.add(j)});
+  return[...js].sort((a,b)=>a-b);
+};
+
+function updateTotals(){
+  let a=0,b=0;
+  S.spalten.forEach(sp=>{const x=tm(sp.id),y=tt(sp.id);a+=x;b+=y;
+    const e1=document.getElementById('tm-'+sp.id),e2=document.getElementById('tt-'+sp.id);
+    if(e1){e1.textContent=eur(x);e1.style.color=x<-0.004?'var(--rot)':''}
+    if(e2){e2.textContent=eur(y);e2.style.color=y<-0.004?'#FCA5A5':''}
+  });
+  const A=document.getElementById('boxTM'),B=document.getElementById('boxTT');
+  if(A){A.textContent=eur(a);A.style.color=a<-0.004?'var(--rot)':'var(--gruen)'}
+  if(B){B.textContent=eur(b);B.style.color=b<-0.004?'#FCA5A5':'var(--rot)'}
+}
+
+function sicherungsText(){
+  const t=+localStorage.getItem(BK);
+  if(!t)return'<span class="warn">Noch keine Sicherung erstellt.</span>';
+  const n=Math.floor((Date.now()-t)/864e5);
+  return(n>30?'<span class="warn">':'<span>')+'Letzte Sicherung: '+(n===0?'heute':'vor '+n+(n===1?' Tag':' Tagen'))+'</span>';
+}
+
+function render(){
+  const y=window.scrollY;
+  const af=document.activeElement,afD=af&&af.dataset?{...af.dataset}:null,afSel=af&&typeof af.selectionStart==='number'?af.selectionStart:null;
+  const mo=(S.daten[key()]||{});
+  const msp=sichtbareSpalten(),mzl=sichtbareZeilen();
+  const N=msp.length+1+(edit?1:0);
+  const aktiveSpalten=S.spalten.filter(s=>!s.archiviert);
+  if(!aktiveSpalten.find(s=>s.id===ausSp))ausSp=aktiveSpalten[0]?aktiveSpalten[0].id:null;
+  let h=`<div class="kopf"><h1>Finanztabelle</h1><button class="pill ${edit?'an':''}" data-a="edit">${edit?'Fertig':'Bearbeiten'}</button></div>`;
+  if(!speicherOk)h+=`<p class="warn">Der Browser erlaubt kein Speichern. Deine Eingaben gehen beim Schließen verloren.</p>`;
+  h+=`<div class="jahr"><button data-a="jahr" data-v="-1">‹</button><b>${sel.j}</b><button data-a="jahr" data-v="1">›</button></div>`;
+  h+=`<div class="chips">${M.map((m,i)=>`<button class="chip ${sel.m===i?'an':''}" data-a="monat" data-v="${i}">${m}</button>`).join('')}</div>`;
+  h+=`<button class="jcard" data-a="togjahr">📊 Jahresübersicht ${sel.j} ${zeigeJahr?'— zuklappen':'— antippen'}</button>`;
+  if(zeigeJahr){
+    h+=`<div class="jpanel"><p class="hint" style="margin:0 0 10px">Kontostand am Ende von ${sel.j}, über alle Jahre aufaddiert:</p><div class="jgrid">`;
+    S.spalten.forEach((s,i)=>{const w=standEndeJahr(s.id,sel.j);h+=`<div class="jtile" style="border-color:${PAL[i%PAL.length]}"><small>${esc(s.name)}</small><b style="color:${w<-0.004?'var(--rot)':'#fff'}">${eur(w)}</b></div>`});
+    h+=`</div><p class="hint" style="margin:16px 0 8px">Vergleich: Einnahmen minus Ausgaben, nur innerhalb des jeweiligen Jahres</p>`;
+    const jahre=alleJahre(),werte=jahre.map(j=>S.spalten.reduce((s,sp)=>s+nettoJahr(sp.id,j),0)),max=Math.max(1,...werte.map(v=>Math.abs(v)));
+    jahre.forEach((j,i)=>{const w=werte[i],pos=w>=0;h+=`<div class="jbar"><span class="jy">${j}</span><div class="jtrack"><div class="jfill" style="width:${Math.min(100,Math.abs(w)/max*100)}%;background:${pos?'var(--gruen)':'var(--rot)'}"></div></div><b style="color:${pos?'var(--gruen)':'var(--rot)'}">${eur(w)}</b></div>`});
+    h+=`</div>`;
+  }
+  h+=`<div class="tw"><table><tr><th class="l"><small>Monat</small><b class="y">${M[sel.m]}</b></th>`;
+  msp.forEach(s=>{h+=`<th>`+(edit?`<div class="ed"><input data-f="sn" data-s="${s.id}" value="${esc(s.name)}"><button class="x" data-a="delcol" data-v="${s.id}">×</button></div>`:esc(s.name))+`</th>`});
+  if(edit)h+=`<th style="padding:0;min-width:56px"><button class="plus" data-a="addcol">+</button></th>`;
+  h+=`</tr>`;
+  mzl.forEach((r,i)=>{
+    const lab=edit?`<div class="ed"><input data-f="zn" data-z="${r.id}" value="${esc(r.name)}"><button data-a="mv" data-v="${r.id}" data-d="-1">▲</button><button data-a="mv" data-v="${r.id}" data-d="1">▼</button><button class="x" data-a="delrow" data-v="${r.id}">×</button></div>`:esc(r.name);
+    if(r.typ==='kopf'){h+=`<tr class="k"><td colspan="${N}">${lab}</td></tr>`;return}
+    h+=`<tr><td class="l">${lab}</td>`;
+    msp.forEach(s=>{h+=`<td><input class="c" inputmode="decimal" placeholder="0" data-f="cell" data-z="${r.id}" data-s="${s.id}" value="${esc((mo[r.id]||{})[s.id]??'')}"></td>`});
+    if(edit)h+=`<td></td>`;
+    h+=`</tr>`;
+  });
+  if(edit)h+=`<tr><td colspan="${N}"><div class="add"><button data-a="addrow" data-v="zeile">+ Zeile</button><button data-a="addrow" data-v="kopf">+ Überschrift</button></div></td></tr>`;
+  ['tm','tt'].forEach(k=>{h+=`<tr class="${k}"><td class="l">${k==='tm'?'T.M':'T.T'}</td>`+msp.map(s=>`<td class="v" id="${k}-${s.id}"></td>`).join('')+(edit?'<td></td>':'')+`</tr>`});
+  h+=`</table></div>`;
+  if(edit&&(archivierteZeilen().length||archivierteSpalten().length)){
+    h+=`<h2>Archiviert</h2><div class="panel"><p class="hint" style="margin:0 0 10px">Diese Zeilen/Spalten sind ausgeblendet, ihre Beträge zählen aber weiter in T.T mit.</p>`;
+    archivierteZeilen().forEach(r=>{h+=`<div class="eintrag"><div>${esc(r.name)}<small>Zeile</small></div><button data-a="restrow" data-v="${r.id}" style="font-size:14px;color:var(--gelb)">Zurückholen</button></div>`});
+    archivierteSpalten().forEach(s=>{h+=`<div class="eintrag"><div>${esc(s.name)}<small>Spalte</small></div><button data-a="restcol" data-v="${s.id}" style="font-size:14px;color:var(--gelb)">Zurückholen</button></div>`});
+    h+=`</div>`;
+  }
+  h+=`<h2>Ausgaben eintragen</h2><div class="panel"><label>Wird abgezogen in: ${M[sel.m]} ${sel.j} (T.M und T.T)</label><label>Von welchem Konto?</label><div class="chips">${aktiveSpalten.map(s=>`<button class="chip ${ausSp===s.id?'an':''}" data-a="aussp" data-v="${s.id}">${esc(s.name)}</button>`).join('')}</div>`;
+  h+=`<input class="in" id="ausB" inputmode="decimal" placeholder="Betrag, z. B. 50" value="${esc(ausB)}" data-f="ab"><input class="in" id="ausN" placeholder="Wofür? (optional)" value="${esc(ausN)}" data-f="an"><button class="btn" data-a="ausadd">Ausgabe abziehen</button></div>`;
+  h+=`<div class="chips" style="margin-top:14px"><button class="chip fchip ${!ausFilterSp?'an':''}" data-a="ausfilter" data-v="">Alle Konten</button>${S.spalten.map(s=>`<button class="chip fchip ${ausFilterSp===s.id?'an':''}" data-a="ausfilter" data-v="${s.id}">${esc(s.name)}</button>`).join('')}</div>`;
+  h+=`<input class="in" placeholder="Suchen, z. B. Supermarkt" value="${esc(ausSuche)}" data-f="asuch">`;
+  let ausListe=S.ausgaben.filter(a=>S.spalten.some(s=>s.id===a.spalte));
+  if(ausFilterSp)ausListe=ausListe.filter(a=>a.spalte===ausFilterSp);
+  if(ausSuche.trim()){const q=ausSuche.trim().toLowerCase();ausListe=ausListe.filter(a=>(a.notiz||'').toLowerCase().includes(q))}
+  if(!ausListe.length)h+=`<p class="hint" style="margin-top:10px">Keine Ausgaben gefunden.</p>`;
+  ausListe.forEach(a=>{
+    const [j,m]=am(a).split('-'),nm=M[+m-1]?M[+m-1]+' '+j:a.datum||'';
+    h+=`<div class="sw"><button class="del" data-a="ausdel" data-v="${a.id}">Löschen</button><div class="eintrag"><div>${esc((S.spalten.find(s=>s.id===a.spalte)||{}).name)}${a.notiz?' · '+esc(a.notiz):''}<small>${esc(nm)}</small></div><b>-${eur(a.betrag)}</b></div></div>`;
+  });
+  h+=`<h2>Datensicherung & Export</h2><div class="panel"><button class="btn p" data-a="sichern">Sicherung speichern</button><p class="hint" style="margin:10px 0 0">${sicherungsText()}</p><p class="hint" style="margin:8px 0 0">Die Datei heißt immer „Finanztabelle-Sicherung.json“. Speichere sie im selben Ordner wieder darunter und wähle „Ersetzen“, dann bleibt nur die neueste Sicherung übrig.</p><label class="btn g" for="imp">Sicherung wiederherstellen</label><input type="file" id="imp" accept=".json,application/json"><button class="btn g" data-a="xls" style="margin-top:10px">Als Excel-Datei exportieren</button></div>`;
+  h+=`<p class="hint" style="margin-top:18px">T.M zeigt die Einnahmen des gewählten Monats abzüglich der Ausgaben dieses Monats. T.T zählt alle Einnahmen aus allen Monaten und Jahren zusammen und zieht alle Ausgaben ab. Mit „Bearbeiten“ kannst du Zeilen, Überschriften und Spalten umbenennen, verschieben, löschen oder hinzufügen.</p>`;
+  document.getElementById('app').innerHTML=h;
+  updateTotals();window.scrollTo(0,y);
+  if(afD&&afD.f){
+    const sel2='[data-f="'+afD.f+'"]'+(afD.z?'[data-z="'+afD.z+'"]':'')+(afD.s?'[data-s="'+afD.s+'"]':'');
+    const el=document.querySelector(sel2);
+    if(el){el.focus();if(afSel!=null&&el.setSelectionRange)try{el.setSelectionRange(afSel,afSel)}catch(e){}}
+  }
+}
+
+async function sichern(){
+  const json=JSON.stringify({app:'finanztabelle',version:3,exportiert:new Date().toISOString(),daten:S.daten,spalten:S.spalten,zeilen:S.zeilen,ausgaben:S.ausgaben});
+  const name='Finanztabelle-Sicherung.json',file=new File([json],name,{type:'application/json'});
+  try{
+    if(window.showSaveFilePicker){
+      const h=await showSaveFilePicker({suggestedName:name,types:[{accept:{'application/json':['.json']}}]});
+      const w=await h.createWritable();await w.write(json);await w.close();
+    }else if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file]});
+    }else{
+      const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
+    }
+    localStorage.setItem(BK,Date.now());render();
+  }catch(e){if(e&&e.name!=='AbortError')alert('Die Sicherung hat nicht geklappt. Bitte versuche es noch einmal.')}
+}
+
+function loadXlsxPopulate(){
+  return new Promise((res,rej)=>{
+    if(window.XlsxPopulate)return res();
+    const s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx-populate/1.21.0/xlsx-populate.min.js';
+    s.onload=()=>res();
+    s.onerror=()=>rej(new Error('load fail'));
+    document.head.appendChild(s);
+  });
+}
+
+async function exportExcel(){
+  try{await loadXlsxPopulate()}catch(e){alert('Für den Excel-Export wird einmalig eine Internetverbindung benötigt. Bitte WLAN/Mobilfunk prüfen und noch einmal versuchen.');return}
+  const zeilenAlle=S.zeilen.filter(r=>r.typ==='zeile');
+  const spAlle=S.spalten;
+  const monthKeys=Object.keys(S.daten).filter(k=>zeilenAlle.some(r=>Object.values(S.daten[k][r.id]||{}).some(v=>z(v)!==0))).sort();
+  let wb;
+  try{wb=await XlsxPopulate.fromBlankAsync()}catch(e){alert('Der Export hat nicht geklappt. Bitte versuche es noch einmal.');return}
+  const sheet=wb.sheet(0);
+  const setCell=(r,c,val,opts={})=>{
+    const cell=sheet.cell(r,c);
+    cell.value(val);
+    cell.style({bold:!!opts.bold,fontColor:opts.color||'111111',fill:opts.bg||'FFFFFF'});
+    if(typeof val==='number')cell.style('numberFormat','#,##0.00');
+  };
+  let row=1,jahrAktuell=null;
+  monthKeys.forEach(k=>{
+    const [j,mm]=k.split('-'),jahr=+j;
+    if(jahr!==jahrAktuell){
+      jahrAktuell=jahr;
+      sheet.range(row,1,row,spAlle.length+1).merged(true);
+      setCell(row,1,String(jahr),{bg:'111111',color:'FFD60A',bold:true});
+      row++;
+    }
+    setCell(row,1,'Monat: '+(M[+mm-1]||mm),{bg:'1B2A24',color:'FFFFFF',bold:true});
+    spAlle.forEach((s,i)=>setCell(row,2+i,s.name,{bg:PAL[i%PAL.length].replace('#',''),color:'111111',bold:true}));
+    row++;
+    zeilenAlle.forEach(r=>{
+      setCell(row,1,r.name,{bg:'F3F4F6',bold:true});
+      spAlle.forEach((s,i)=>setCell(row,2+i,z((S.daten[k][r.id]||{})[s.id]),{bg:'FFFFFF'}));
+      row++;
+    });
+    setCell(row,1,'Total',{bg:'F3F4F6',color:'B91C1C',bold:true});
+    spAlle.forEach((s,i)=>{
+      const sum=zeilenAlle.reduce((su,r)=>su+z((S.daten[k][r.id]||{})[s.id]),0);
+      setCell(row,2+i,sum,{bg:'F3F4F6',color:'B91C1C',bold:true});
+    });
+    row+=2;
+  });
+  row++;
+  sheet.range(row,1,row,4).merged(true);
+  setCell(row,1,'Ausgaben',{bg:'111111',color:'FF4FA3',bold:true});
+  row++;
+  ['Datum','Konto','Notiz','Betrag'].forEach((t,i)=>setCell(row,1+i,t,{bg:'1B2A24',color:'FFFFFF',bold:true}));
+  row++;
+  S.ausgaben.slice().sort((a,b)=>(am(a)<am(b)?1:-1)).forEach(a=>{
+    const sp=(spAlle.find(s=>s.id===a.spalte)||{}).name||'';
+    setCell(row,1,a.datum||am(a),{bg:'F3F4F6'});
+    setCell(row,2,sp,{bg:'F3F4F6'});
+    setCell(row,3,a.notiz||'',{bg:'F3F4F6'});
+    setCell(row,4,-a.betrag,{bg:'F3F4F6',color:'B91C1C',bold:true});
+    row++;
+  });
+  for(let c=1;c<=Math.max(5,spAlle.length+1);c++)sheet.column(c).width(20);
+  let blob;
+  try{blob=await wb.outputAsync()}catch(e){alert('Der Export hat nicht geklappt. Bitte versuche es noch einmal.');return}
+  const name='Finanztabelle-Export.xlsx',file=new File([blob],name,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file]});
+    }else if(window.showSaveFilePicker){
+      const h=await showSaveFilePicker({suggestedName:name,types:[{accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}]});
+      const w=await h.createWritable();await w.write(blob);await w.close();
+    }else{
+      const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
+    }
+  }catch(e){if(e&&e.name!=='AbortError')alert('Der Export hat nicht geklappt. Bitte versuche es noch einmal.')}
+}
+
+function wiederherstellen(file){
+  const r=new FileReader();
+  r.onload=()=>{
+    let p;try{p=JSON.parse(r.result)}catch(e){alert('Diese Datei ist keine gültige Sicherung.');return}
+    if(!p||p.app!=='finanztabelle'||typeof p.daten!=='object'||!Array.isArray(p.spalten)||!Array.isArray(p.zeilen)){alert('Das ist keine Finanztabelle-Sicherung.');return}
+    if(!confirm('Sicherung einspielen? Alle aktuellen Daten in der App werden ersetzt.'))return;
+    S.daten=p.daten;S.spalten=p.spalten;S.zeilen=p.zeilen;S.ausgaben=Array.isArray(p.ausgaben)?p.ausgaben:[];
+    save();render();alert('Die Sicherung wurde eingespielt.');
+  };
+  r.readAsText(file);
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,v=b.dataset.v;
+  if(a==='edit')edit=!edit;
+  else if(a==='jahr')sel.j+=+v;
+  else if(a==='monat')sel.m=+v;
+  else if(a==='addcol')S.spalten.push({id:id(),name:'Neu'});
+  else if(a==='delcol'){const s=S.spalten.find(x=>x.id===v);if(!confirm('Spalte „'+s.name+'“ archivieren? Sie verschwindet ab jetzt aus neuen Monaten, bleibt aber in Monaten mit Daten sichtbar und zählt weiter in T.T mit.'))return;s.archiviert=true}
+  else if(a==='restcol'){const s=S.spalten.find(x=>x.id===v);if(s)s.archiviert=false}
+  else if(a==='addrow')S.zeilen.push({id:id(),name:v==='kopf'?'Überschrift':'Neu',typ:v});
+  else if(a==='delrow'){const r=S.zeilen.find(x=>x.id===v);if(r.typ==='kopf'){if(!confirm('Überschrift „'+r.name+'“ löschen?'))return;S.zeilen=S.zeilen.filter(x=>x.id!==v);return}if(!confirm('„'+r.name+'“ archivieren? Sie verschwindet ab jetzt aus neuen Monaten, bleibt aber in Monaten mit Daten sichtbar und zählt weiter in T.T mit.'))return;r.archiviert=true}
+  else if(a==='restrow'){const r=S.zeilen.find(x=>x.id===v);if(r)r.archiviert=false}
+  else if(a==='mv'){const i=S.zeilen.findIndex(x=>x.id===v),t=i+ +b.dataset.d;if(t<0||t>=S.zeilen.length)return;[S.zeilen[i],S.zeilen[t]]=[S.zeilen[t],S.zeilen[i]]}
+  else if(a==='aussp')ausSp=v;
+  else if(a==='ausadd'){const n=z(ausB);if(!ausSp||n<=0){alert('Bitte gib einen Betrag größer als 0 ein.');return}S.ausgaben.unshift({id:id(),spalte:ausSp,betrag:n,notiz:ausN.trim(),monat:key(),datum:new Date().toLocaleDateString('de-DE')});ausB='';ausN=''}
+  else if(a==='ausdel'){S.ausgaben=S.ausgaben.filter(x=>x.id!==v)}
+  else if(a==='sichern'){sichern();return}
+  else if(a==='xls'){exportExcel();return}
+  else if(a==='togjahr'){zeigeJahr=!zeigeJahr}
+  else if(a==='ausfilter'){ausFilterSp=v}
+  save();render();
+});
+
+document.addEventListener('input',e=>{
+  const t=e.target,f=t.dataset.f;if(!f)return;
+  if(f==='cell'){const k=key();S.daten[k]=S.daten[k]||{};S.daten[k][t.dataset.z]=S.daten[k][t.dataset.z]||{};S.daten[k][t.dataset.z][t.dataset.s]=t.value;updateTotals()}
+  else if(f==='zn')S.zeilen.find(x=>x.id===t.dataset.z).name=t.value;
+  else if(f==='sn')S.spalten.find(x=>x.id===t.dataset.s).name=t.value;
+  else if(f==='ab'){ausB=t.value;return}
+  else if(f==='an'){ausN=t.value;return}
+  else if(f==='asuch'){ausSuche=t.value;render();return}
+  save();
+});
+
+let sw=null;
+const swClose=except=>document.querySelectorAll('.sw .eintrag').forEach(el=>{if(el!==except){el.style.transform='';el.dataset.open=''}});
+document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.sw .eintrag');
+  if(!el){swClose();return}
+  swClose(el);
+  sw={el,x:e.clientX,base:el.dataset.open?-96:0,moved:false};
+});
+document.addEventListener('pointermove',e=>{
+  if(!sw)return;
+  const dx=e.clientX-sw.x;
+  if(!sw.moved&&Math.abs(dx)<6)return;
+  sw.moved=true;sw.el.classList.add('drag');
+  sw.el.style.transform='translateX('+Math.max(-96,Math.min(0,sw.base+dx))+'px)';
+});
+const swEnd=()=>{
+  if(!sw)return;
+  const el=sw.el;el.classList.remove('drag');
+  if(sw.moved){
+    const m=el.style.transform.match(/-?\d+(\.\d+)?/),v=m?+m[0]:0;
+    if(v<-48){el.style.transform='translateX(-96px)';el.dataset.open='1'}
+    else{el.style.transform='';el.dataset.open=''}
+  }
+  sw=null;
+};
+document.addEventListener('pointerup',swEnd);
+document.addEventListener('pointercancel',swEnd);
+
+document.addEventListener('change',e=>{if(e.target.id==='imp'&&e.target.files[0]){wiederherstellen(e.target.files[0]);e.target.value=''}});
+render();
+</script>
+</body>
+</html>
